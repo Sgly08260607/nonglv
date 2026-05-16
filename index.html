@@ -1,0 +1,2509 @@
+<index html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>农旅一码通 - 北碚农旅融合平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background-color: #f5f5f5;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 450px;
+            margin: 0 auto;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 70px;
+        }
+
+        .page {
+            display: none;
+            padding: 16px;
+            padding-bottom: 20px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 底部导航栏 */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 450px;
+            margin: 0 auto;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 16px 12px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            border-top: 1px solid #eee;
+            z-index: 100;
+        }
+
+        .tab-item {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+            color: #999;
+            transition: all 0.2s;
+            cursor: pointer;
+            padding: 4px 0;
+        }
+
+        .tab-item.active {
+            color: #2E7D32;
+        }
+
+        .tab-icon {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        /* 按钮样式 */
+        .btn-primary {
+            background: linear-gradient(135deg, #2E7D32, #1B5E20);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            width: 100%;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #2E7D32;
+            color: #2E7D32;
+            border-radius: 40px;
+            padding: 8px 16px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-outline:active {
+            background: rgba(46, 125, 50, 0.1);
+        }
+
+        /* 布局工具类 */
+        .flex-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .flex-column {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* 文字工具类 */
+        .text-green {
+            color: #2E7D32;
+        }
+
+        .text-muted {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .text-small {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .text-large {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        /* 进度条 */
+        .progress-bar {
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FFD54F, #FFC107);
+            width: 0%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        /* 商品网格 */
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .product-card:active {
+            transform: scale(0.98);
+        }
+
+        .product-emoji {
+            font-size: 48px;
+            margin: 8px 0;
+        }
+
+        /* 弹窗 */
+        .modal-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-container {
+            background: white;
+            border-radius: 24px;
+            width: 300px;
+            max-width: 85%;
+            padding: 24px;
+            text-align: center;
+            animation: modalFadeIn 0.2s ease;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .modal-content {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+            white-space: pre-line;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 10px;
+            border-radius: 40px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .modal-confirm {
+            background: #2E7D32;
+            color: white;
+        }
+
+        .modal-cancel {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        /* Toast提示 */
+        .toast-message {
+            position: fixed;
+            bottom: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+            white-space: nowrap;
+        }
+
+        /* 适老模式 */
+        body.old-mode {
+            font-size: 18px;
+        }
+
+        body.old-mode .card {
+            padding: 20px;
+        }
+
+        body.old-mode .btn-primary,
+        body.old-mode .btn-outline {
+            padding: 14px 20px;
+            font-size: 16px;
+        }
+
+        body.old-mode .tab-item {
+            font-size: 13px;
+        }
+
+        body.old-mode .tab-icon {
+            font-size: 28px;
+        }
+
+        /* 四宫格 */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+
+        /* 横向滚动 */
+        .horizontal-scroll {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            margin-bottom: 16px;
+            padding-bottom: 4px;
+        }
+
+        .horizontal-scroll::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .horizontal-scroll::-webkit-scrollbar-track {
+            background: #f0f0f0;
+            border-radius: 4px;
+        }
+
+        .horizontal-scroll::-webkit-scrollbar-thumb {
+            background: #2E7D32;
+            border-radius: 4px;
+        }
+
+        /* 评分星星 */
+        .stars {
+            color: #FFB800;
+            font-size: 12px;
+        }
+
+        /* 纯色背景块 */
+        .color-block {
+            background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .route-img-block {
+            width: 100%;
+            height: 100px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- ============================================== -->
+        <!-- == 页面容器 == -->
+        <!-- ============================================== -->
+        <div id="page-home" class="page active"></div>
+        <div id="page-play" class="page"></div>
+        <div id="page-shop" class="page"></div>
+        <div id="page-profile" class="page"></div>
+        <div id="page-farmer" class="page"></div>
+
+        <!-- ============================================== -->
+        <!-- == 底部导航栏 == -->
+        <!-- ============================================== -->
+        <div class="tab-bar">
+            <div class="tab-item" data-page="home">
+                <div class="tab-icon">🏠</div>
+                <span>首页</span>
+            </div>
+            <div class="tab-item" data-page="play">
+                <div class="tab-icon">🎉</div>
+                <span>游玩</span>
+            </div>
+            <div class="tab-item" data-page="shop">
+                <div class="tab-icon">🛒</div>
+                <span>商城</span>
+            </div>
+            <div class="tab-item" data-page="profile">
+                <div class="tab-icon">👤</div>
+                <span>我的</span>
+            </div>
+            <div class="tab-item" data-page="farmer">
+                <div class="tab-icon">🌾</div>
+                <span>农户端</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast-message"></div>
+
+    <script>
+        // ==============================================
+        // == 工具函数==
+        // ==============================================
+        function showToast(msg, duration = 1500) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, duration);
+        }
+
+        function showModal(title, content, onConfirm, showCancel = false) {
+            const mask = document.createElement('div');
+            mask.className = 'modal-mask';
+            
+            if (showCancel) {
+                mask.innerHTML = `
+                    <div class="modal-container">
+                        <div class="modal-title">${title}</div>
+                        <div class="modal-content">${content}</div>
+                        <div class="modal-buttons">
+                            <button class="modal-cancel">取消</button>
+                            <button class="modal-confirm">确定</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                mask.innerHTML = `
+                    <div class="modal-container">
+                        <div class="modal-title">${title}</div>
+                        <div class="modal-content">${content}</div>
+                        <div class="modal-buttons">
+                            <button class="modal-confirm">确定</button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.body.appendChild(mask);
+            mask.style.display = 'flex';
+            
+            const confirmBtn = mask.querySelector('.modal-confirm');
+            confirmBtn.onclick = () => {
+                mask.remove();
+                if (onConfirm) onConfirm();
+            };
+            
+            if (showCancel) {
+                const cancelBtn = mask.querySelector('.modal-cancel');
+                cancelBtn.onclick = () => mask.remove();
+            }
+            
+            mask.onclick = (e) => {
+                if (e.target === mask) mask.remove();
+            };
+        }
+
+        function simulatePayment(amount, onSuccess) {
+            showModal('选择支付方式', '请选择支付方式\n\n💰 微信支付\n💰 支付宝支付', () => {
+                showToast(`支付成功 ¥${amount}`);
+                if (onSuccess) onSuccess();
+            }, true);
+        }
+
+        // ==============================================
+        // == Tab切换 ==
+        // ==============================================
+        function switchTab(pageName) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(`page-${pageName}`).classList.add('active');
+            
+            document.querySelectorAll('.tab-item').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            const activeTab = document.querySelector(`.tab-item[data-page="${pageName}"]`);
+            activeTab.classList.add('active');
+        }
+
+        document.querySelectorAll('.tab-item').forEach(item => {
+            item.addEventListener('click', () => {
+                switchTab(item.dataset.page);
+            });
+        });
+
+        // ==============================================
+        // == 适老模式 ==
+        // ==============================================
+        let oldModeEnabled = false;
+        function toggleOldMode() {
+            oldModeEnabled = !oldModeEnabled;
+            if (oldModeEnabled) {
+                document.body.classList.add('old-mode');
+                localStorage.setItem('oldMode', 'true');
+                showToast('适老模式已开启');
+            } else {
+                document.body.classList.remove('old-mode');
+                localStorage.setItem('oldMode', 'false');
+                showToast('适老模式已关闭');
+            }
+        }
+
+        const savedOldMode = localStorage.getItem('oldMode');
+        if (savedOldMode === 'true') {
+            oldModeEnabled = true;
+            document.body.classList.add('old-mode');
+        }
+
+        // 全局变量（使用 window 对象避免重复声明冲突）
+        window.currentUser = null;
+        window.isLogin = false;
+        window.userInfo = {};
+    </script>
+
+    <script>
+    // ========== 首页内容 ==========
+    document.getElementById('page-home').innerHTML = `
+        <!-- 顶部定位栏 + 适老模式按钮 -->
+        <div class="card" style="margin-bottom: 12px;">
+            <div class="flex-between">
+                <div class="flex-row">
+                    <span style="font-size: 24px;">📍</span>
+                    <span style="font-weight: 500;">北碚区 · 偏岩古镇</span>
+                </div>
+                <div id="oldModeBtn" style="background: #f0f0f0; padding: 6px 14px; border-radius: 30px; font-size: 12px; cursor: pointer;">
+                    👵 适老模式
+                </div>
+            </div>
+        </div>
+
+        <!-- 功能入口 4宫格 -->
+        <div class="card" style="padding: 12px;">
+            <div class="grid-4">
+                <div onclick="showToast('剩余车位：古镇32位，游客中心56位')" style="cursor: pointer;">
+                    <span style="font-size: 32px;">🅿️</span>
+                    <div style="font-size: 12px; margin-top: 4px;">找车位</div>
+                    <span style="font-size: 10px; background: #FF6B6B; color: white; padding: 2px 6px; border-radius: 20px; display: inline-block;">剩126</span>
+                </div>
+                <div onclick="showToast('驾车约15分钟，公交576路可达，骑行约25分钟')" style="cursor: pointer;">
+                    <span style="font-size: 32px;">🧭</span>
+                    <div style="font-size: 12px; margin-top: 4px;">路线规划</div>
+                </div>
+                <div onclick="showModal('门票预订', '偏岩古镇门票 ¥28\\n含旅游意外险')" style="cursor: pointer;">
+                    <span style="font-size: 32px;">🎫</span>
+                    <div style="font-size: 12px; margin-top: 4px;">门票预订</div>
+                </div>
+                <div onclick="switchTab('play'); setTimeout(()=>document.getElementById('checkinTitle')?.scrollIntoView({behavior:'smooth'}), 100)" style="cursor: pointer;">
+                    <span style="font-size: 32px;">✅</span>
+                    <div style="font-size: 12px; margin-top: 4px;">打卡集章</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 专属游玩路线（横向滚动） -->
+        <div class="flex-between" style="margin-bottom: 12px;">
+            <span style="font-size: 18px; font-weight: 600;">🌟 专属游玩路线</span>
+            <span style="font-size: 12px; color: #2E7D32; cursor: pointer;" onclick="showToast('更多路线即将上线')">查看全部 &gt;</span>
+        </div>
+
+        <div class="horizontal-scroll">
+            <div style="min-width: 140px; background: white; border-radius: 16px; padding: 12px; text-align: center; cursor: pointer;" onclick="showModal('亲子研学线', '行程：古镇入口 → 手工体验馆 → 农耕文化园\\n⏰ 全程约2小时\\n🎯 含2个打卡点')">
+                <div class="color-block route-img-block">
+                    <span style="font-size: 48px;">👨‍👩‍👧</span>
+                </div>
+                <div style="font-weight: 500;">亲子研学线</div>
+                <div style="font-size: 11px; color: #999;">3个景点 · 2小时</div>
+                <div style="background: #E8F5E9; color: #2E7D32; font-size: 10px; padding: 4px 8px; border-radius: 20px; display: inline-block; margin-top: 6px;">亲子推荐</div>
+            </div>
+            <div style="min-width: 140px; background: white; border-radius: 16px; padding: 12px; text-align: center; cursor: pointer;" onclick="showModal('大学生青春线', '行程：骑行起点 → 观景台 → 艺术墙 → 古镇老街\\n⏰ 全程约1.5小时\\n🎯 含3个打卡点')">
+                <div class="color-block route-img-block">
+                    <span style="font-size: 48px;">🎓</span>
+                </div>
+                <div style="font-weight: 500;">大学生青春线</div>
+                <div style="font-size: 11px; color: #999;">5个打卡点 · 骑行</div>
+                <div style="background: #FFF3E0; color: #FF9800; font-size: 10px; padding: 4px 8px; border-radius: 20px; display: inline-block; margin-top: 6px;">青春活力</div>
+            </div>
+            <div style="min-width: 140px; background: white; border-radius: 16px; padding: 12px; text-align: center; cursor: pointer;" onclick="showModal('银发康养线', '行程：品茶亭 → 养生步道 → 乡村剧场\\n⏰ 全程约2.5小时\\n🎯 含2个打卡点')">
+                <div class="color-block route-img-block">
+                    <span style="font-size: 48px;">🌿</span>
+                </div>
+                <div style="font-weight: 500;">银发康养线</div>
+                <div style="font-size: 11px; color: #999;">慢节奏 · 品茶</div>
+                <div style="background: #E8F5E9; color: #2E7D32; font-size: 10px; padding: 4px 8px; border-radius: 20px; display: inline-block; margin-top: 6px;">休闲养生</div>
+            </div>
+        </div>
+
+        <!-- 公告轮播 -->
+        <div class="card" style="background: linear-gradient(135deg, #E8F5E9, #C8E6C9); padding: 12px;">
+            <div class="flex-row">
+                <span>📢</span>
+                <marquee scrollamount="3" style="flex: 1; font-size: 13px; color: #2E7D32;">【公告】偏岩古镇5月20日举办民俗文化节，门票8折！缙云山登山节火热报名中！</marquee>
+            </div>
+        </div>
+
+        <!-- 打卡集章系统 -->
+        <div class="flex-between" style="margin-bottom: 12px;" id="checkinTitle">
+            <span style="font-size: 18px; font-weight: 600;">🎯 附近打卡点</span>
+            <span style="font-size: 12px; color: #2E7D32; cursor: pointer;" onclick="showToast('附近共有3个打卡点')">查看全部 &gt;</span>
+        </div>
+
+        <div id="checkinList" class="card" style="padding: 0;"></div>
+
+        <!-- 集章进度条 -->
+        <div id="stampProgress" class="card" style="display: none;">
+            <div class="flex-between">
+                <span>🎖️ 集章进度</span>
+                <span id="stampCount" class="text-green">0/3</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <div id="rewardTip" class="text-small" style="color: #2E7D32; margin-top: 8px; display: none;">🎉 恭喜！已获得满章奖励：农家菜8折券</div>
+        </div>
+
+        <!-- 路口实景指引 -->
+        <div class="card" style="background: linear-gradient(135deg, #FFF8E1, #FFECB3); cursor: pointer;" onclick="showModal('路口实景指引', '前方50米丁字路口，请右转\\n右侧可见「偏岩古镇」石碑')">
+            <div class="flex-row">
+                <span style="font-size: 28px;">🖼️</span>
+                <span style="font-size: 14px; color: #E65100;">📢 前方50米路口右转 → 点击查看实景指引</span>
+            </div>
+        </div>
+
+        <!-- 智能推荐 -->
+        <div class="flex-between" style="margin-bottom: 12px;">
+            <span style="font-size: 18px; font-weight: 600;">💡 猜你喜欢</span>
+        </div>
+        <div id="recommendList" class="horizontal-scroll"></div>
+
+        <!-- 热门景点排行榜 -->
+        <div class="flex-between" style="margin-bottom: 12px;">
+            <span style="font-size: 18px; font-weight: 600;">🏆 热门景点排行</span>
+        </div>
+        <div class="card" style="padding: 12px;">
+            <div class="flex-between" style="margin-bottom: 8px;"><span>1. 偏岩古镇</span><span class="stars">★★★★★</span><span>🔥 1.2w人去过</span></div>
+            <div class="flex-between" style="margin-bottom: 8px;"><span>2. 缙云山</span><span class="stars">★★★★☆</span><span>🔥 8.9k人去过</span></div>
+            <div class="flex-between"><span>3. 金刀峡</span><span class="stars">★★★★☆</span><span>🔥 6.5k人去过</span></div>
+        </div>
+    `;
+
+    // ========== 打卡数据 ==========
+    let checkinSpots = [
+        { id: 1, name: "偏岩古镇入口", distance: "距您120m", emoji: "🏯", checked: false },
+        { id: 2, name: "古树广场", distance: "距您350m", emoji: "🌳", checked: false },
+        { id: 3, name: "乡村记忆馆", distance: "距您680m", emoji: "🏛️", checked: false }
+    ];
+
+    // 推荐商品数据
+    const recommendItems = [
+        { id: 1, name: "偏岩古镇门票", price: 28, emoji: "🎫", rating: 4.8 },
+        { id: 2, name: "农家土蜂蜜", price: 45, emoji: "🍯", rating: 4.7 },
+        { id: 3, name: "采摘体验", price: 68, emoji: "🍓", rating: 4.9 },
+        { id: 4, name: "北碚茶叶", price: 88, emoji: "🍃", rating: 4.8 }
+    ];
+
+    // 加载打卡记录
+    function loadCheckinStatus() {
+        const saved = localStorage.getItem('checkinSpots');
+        if (saved) {
+            checkinSpots = JSON.parse(saved);
+        }
+        renderCheckinList();
+    }
+
+    // 渲染打卡列表
+    function renderCheckinList() {
+        const container = document.getElementById('checkinList');
+        if (!container) return;
+        
+        let html = '';
+        checkinSpots.forEach((spot, index) => {
+            html += `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #f0f0f0;">
+                    <div class="flex-row">
+                        <span style="font-size: 32px;">${spot.emoji}</span>
+                        <div>
+                            <div style="font-weight: 500;">${spot.name}</div>
+                            <div class="text-small">${spot.distance}</div>
+                        </div>
+                    </div>
+                    ${!spot.checked ? 
+                        `<button class="btn-outline" style="padding: 6px 20px; font-size: 12px;" onclick="doCheckin(${index})">去打卡</button>` :
+                        `<span style="color: #2E7D32;">✅ 已打卡</span>`
+                    }
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+        updateStampProgress();
+    }
+
+    // 执行打卡
+    function doCheckin(index) {
+        if (checkinSpots[index].checked) return;
+        
+        checkinSpots[index].checked = true;
+        localStorage.setItem('checkinSpots', JSON.stringify(checkinSpots));
+        renderCheckinList();
+        
+        // 增加积分
+        const pointsSpan = document.getElementById('pointsCount');
+        if (pointsSpan) {
+            const currentPoints = parseInt(pointsSpan.innerText) || 0;
+            pointsSpan.innerText = currentPoints + 10;
+        }
+        
+        const checkedCount = checkinSpots.filter(s => s.checked).length;
+        if (checkedCount === checkinSpots.length) {
+            showModal('🎉 集章成功', '恭喜你集满全部印章！\\n获得奖励：\\n• 农家菜8折券\\n• 农产品满50减10券\\n• +50积分');
+            if (pointsSpan) {
+                const currentPoints = parseInt(pointsSpan.innerText) || 0;
+                pointsSpan.innerText = currentPoints + 50;
+            }
+        } else {
+            showToast(`✅ 打卡成功！获得${checkinSpots[index].name}印章 +10积分`);
+        }
+    }
+
+    // 更新集章进度
+    function updateStampProgress() {
+        const checkedCount = checkinSpots.filter(s => s.checked).length;
+        const total = checkinSpots.length;
+        const percent = (checkedCount / total) * 100;
+        
+        const progressDiv = document.getElementById('stampProgress');
+        const stampCountSpan = document.getElementById('stampCount');
+        const progressFill = document.getElementById('progressFill');
+        const rewardTip = document.getElementById('rewardTip');
+        
+        if (progressDiv && checkedCount > 0) {
+            progressDiv.style.display = 'block';
+            if (stampCountSpan) stampCountSpan.innerText = `${checkedCount}/${total}`;
+            if (progressFill) progressFill.style.width = `${percent}%`;
+            if (rewardTip) rewardTip.style.display = checkedCount === total ? 'block' : 'none';
+        }
+    }
+
+    // 渲染推荐列表
+    function renderRecommendList() {
+        const container = document.getElementById('recommendList');
+        if (!container) return;
+        
+        let html = '';
+        recommendItems.forEach(item => {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                stars += i <= Math.floor(item.rating) ? '⭐' : '☆';
+            }
+            html += `
+                <div style="min-width: 100px; background: white; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer;" onclick="showModal('${item.name}', '¥${item.price}\\n${stars}\\n\\n立即购买')">
+                    <div class="color-block" style="width: 60px; height: 60px; border-radius: 8px; margin: 0 auto 8px; font-size: 32px;">
+                        ${item.emoji}
+                    </div>
+                    <div style="font-weight: 500; font-size: 14px;">${item.name}</div>
+                    <div style="color: #FF6B6B;">¥${item.price}</div>
+                    <div class="stars" style="font-size: 10px;">${stars}</div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // 初始化首页
+    function initHomePage() {
+        loadCheckinStatus();
+        renderRecommendList();
+        
+        const oldModeBtn = document.getElementById('oldModeBtn');
+        if (oldModeBtn) {
+            oldModeBtn.onclick = toggleOldMode;
+        }
+    }
+
+    initHomePage();
+</script>
+   <script>
+    // ========== 游玩页内容 ==========
+    document.getElementById('page-play').innerHTML = `
+        <!-- 筛选栏 -->
+        <div class="card" style="padding: 8px;">
+            <div style="display: flex; gap: 8px;">
+                <div class="filter-item active" data-filter="all" style="flex: 1; text-align: center; padding: 8px; border-radius: 30px; background: #2E7D32; color: white; cursor: pointer;">🏠 全部</div>
+                <div class="filter-item" data-filter="group" style="flex: 1; text-align: center; padding: 8px; border-radius: 30px; background: #f0f0f0; color: #666; cursor: pointer;">👥 官方拼团</div>
+                <div class="filter-item" data-filter="activity" style="flex: 1; text-align: center; padding: 8px; border-radius: 30px; background: #f0f0f0; color: #666; cursor: pointer;">🎉 热门活动</div>
+                <div class="filter-item" data-filter="match" style="flex: 1; text-align: center; padding: 8px; border-radius: 30px; background: #f0f0f0; color: #666; cursor: pointer;">🤝 搭子匹配</div>
+            </div>
+        </div>
+
+        <!-- 拼团列表容器 -->
+        <div id="groupContainer"></div>
+        
+        <!-- 活动列表容器 -->
+        <div id="activityContainer" style="display: none;"></div>
+        
+        <!-- 搭子匹配容器 -->
+        <div id="matchContainer" style="display: none;"></div>
+
+        <!-- 保险提示 -->
+        <div class="card" style="background: linear-gradient(135deg, #E8F5E9, #C8E6C9);">
+            <div class="flex-row">
+                <span style="font-size: 28px;">🛡️</span>
+                <div style="flex: 1;">
+                    <div style="font-weight: 500; color: #2E7D32;">活动安全保障</div>
+                    <div class="text-small">所有拼团/活动报名自动赠送旅游意外险，保单即时生效</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 活动社群引导 -->
+        <div class="card flex-between" style="cursor: pointer;" onclick="showModal('活动临时社群', '拼团/报名成功后自动生成活动群\\n可联系领队、查看集合信息、分享照片')">
+            <div class="flex-row">
+                <span style="font-size: 24px;">💬</span>
+                <div>
+                    <div style="font-weight: 500;">活动临时社群</div>
+                    <div class="text-small">拼团成功自动生成 · 线下对接更安心</div>
+                </div>
+            </div>
+            <span style="font-size: 24px; color: #ccc;">›</span>
+        </div>
+    `;
+
+    // ========== 拼团数据 ==========
+    const groupList = [
+        { id: 1, name: "偏岩古镇深度游", emoji: "🏯", date: "5月25日", time: "09:30", location: "偏岩古镇游客中心", price: 68, current: 8, max: 15, status: "hot", leader: "资深向导·张师傅" },
+        { id: 2, name: "亲子农耕体验", emoji: "🌾", date: "5月26日", time: "10:00", location: "七彩田园农场", price: 128, current: 6, max: 10, status: "normal", leader: "亲子导师·李老师" },
+        { id: 3, name: "北碚骑行挑战", emoji: "🚴", date: "5月27日", time: "08:00", location: "缙云山脚集合", price: 45, current: 12, max: 20, status: "hot", leader: "骑行领队·王队" },
+        { id: 4, name: "乡村美食品鉴", emoji: "🍲", date: "5月28日", time: "11:30", location: "老街上席馆", price: 88, current: 5, max: 12, status: "normal", leader: "美食达人·陈姐" }
+    ];
+
+    // ========== 活动数据 ==========
+    const activityList = [
+        { id: 1, name: "草莓采摘季", desc: "亲子采摘+DIY草莓酱", emoji: "🍓", price: 58, people: 128, rating: 4.9 },
+        { id: 2, name: "民俗表演晚会", desc: "川剧变脸·舞龙舞狮", emoji: "🎭", price: 38, people: 256, rating: 4.8 },
+        { id: 3, name: "竹林瑜伽体验", desc: "专业导师·竹林秘境", emoji: "🧘", price: 68, people: 45, rating: 4.7 },
+        { id: 4, name: "萤火虫之夜", desc: "夜观萤火·浪漫露营", emoji: "✨", price: 98, people: 89, rating: 4.9 }
+    ];
+
+    // ========== 搭子数据 ==========
+    const matchList = [
+        { id: 1, name: "小明同学", avatar: "🎓", tag: "大学生搭子", desc: "周末骑行求搭子", gender: "男", age: 20 },
+        { id: 2, name: "乐乐妈妈", avatar: "👩‍👧", tag: "亲子搭子", desc: "带娃一起农耕体验", gender: "女", age: 32 },
+        { id: 3, name: "王爷爷", avatar: "👴", tag: "银发搭子", desc: "慢走品茶，结伴同行", gender: "男", age: 65 },
+        { id: 4, name: "摄影阿豪", avatar: "📸", tag: "兴趣搭子", desc: "古镇摄影求模特", gender: "男", age: 28 }
+    ];
+
+    let currentFilter = 'all';
+
+    // 渲染拼团列表
+    function renderGroupList() {
+        const container = document.getElementById('groupContainer');
+        if (!container) return;
+        
+        let html = '<div class="flex-between" style="margin-bottom: 12px;"><span style="font-size: 18px; font-weight: 600;">👥 官方认证拼团</span><span style="font-size: 12px; color: #2E7D32;">✅ 平台发起 · 领队带队</span></div>';
+        
+        groupList.forEach(item => {
+            const percent = (item.current / item.max) * 100;
+            html += `
+                <div class="card" style="margin-bottom: 12px; cursor: pointer;" onclick="joinGroup(${item.id})">
+                    <div class="flex-between" style="margin-bottom: 12px;">
+                        <div class="flex-row">
+                            <span style="font-size: 28px;">${item.emoji}</span>
+                            <span style="font-weight: 600; font-size: 16px;">${item.name}</span>
+                        </div>
+                        <span style="font-size: 12px; padding: 4px 12px; border-radius: 20px; background: ${item.status === 'hot' ? '#FFF3E0' : '#E8F5E9'}; color: ${item.status === 'hot' ? '#FF9800' : '#2E7D32'};">${item.status === 'hot' ? '🔥 热门' : '✅ 已成团'}</span>
+                    </div>
+                    <div class="flex-column" style="gap: 6px; margin-bottom: 12px;">
+                        <span>📅 ${item.date} ${item.time}</span>
+                        <span>📍 ${item.location}</span>
+                    </div>
+                    <div class="flex-between" style="margin-bottom: 8px;">
+                        <div><span style="font-size: 12px;">¥</span><span style="font-size: 24px; font-weight: 700; color: #FF6B6B;">${item.price}</span><span style="font-size: 12px;">/人</span></div>
+                        <div class="text-small">👥 ${item.current}/${item.max}人 <span style="color: #2E7D32;">🎖️ ${item.leader}</span></div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${percent}%;"></div>
+                    </div>
+                    <button class="btn-primary" style="margin-top: 12px; padding: 10px;" onclick="event.stopPropagation(); joinGroup(${item.id})">立即参团</button>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // 渲染活动列表
+    function renderActivityList() {
+        const container = document.getElementById('activityContainer');
+        if (!container) return;
+        
+        let html = '<div style="margin-bottom: 12px;"><span style="font-size: 18px; font-weight: 600;">🎉 热门活动推荐</span></div>';
+        
+        activityList.forEach(item => {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                stars += i <= Math.floor(item.rating) ? '⭐' : '☆';
+            }
+            html += `
+                <div class="card" style="margin-bottom: 12px; cursor: pointer;" onclick="joinActivity(${item.id})">
+                    <div class="flex-row" style="flex: 1;">
+                        <div class="color-block" style="width: 50px; height: 50px; border-radius: 12px; font-size: 28px; display: flex; align-items: center; justify-content: center;">
+                            ${item.emoji}
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 500;">${item.name}</div>
+                            <div class="text-small">${item.desc}</div>
+                            <div class="stars" style="font-size: 10px;">${stars}</div>
+                            <div class="flex-between" style="margin-top: 6px;">
+                                <span style="color: #FF6B6B; font-weight: 600;">¥${item.price}</span>
+                                <span class="text-small">👥 ${item.people}人已报名</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-outline" style="padding: 6px 16px; width: auto; margin-top: 8px;" onclick="event.stopPropagation(); joinActivity(${item.id})">立即报名</button>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // 渲染搭子列表
+    function renderMatchList() {
+        const container = document.getElementById('matchContainer');
+        if (!container) return;
+        
+        let html = '<div class="flex-between" style="margin-bottom: 12px;"><span style="font-size: 18px; font-weight: 600;">🤝 找搭子 · 一起玩</span><span style="font-size: 12px; color: #2E7D32; cursor: pointer;" onclick="showToast(\'更多搭子正在匹配中\')">查看更多 &gt;</span></div>';
+        html += '<div class="horizontal-scroll">';
+        
+        matchList.forEach(item => {
+            html += `
+                <div style="min-width: 140px; background: white; border-radius: 16px; padding: 16px; text-align: center; cursor: pointer;" onclick="matchDetail(${item.id})">
+                    <div class="color-block" style="width: 60px; height: 60px; border-radius: 30px; margin: 0 auto; font-size: 32px; display: flex; align-items: center; justify-content: center;">
+                        ${item.avatar}
+                    </div>
+                    <div style="font-weight: 500; margin-top: 8px;">${item.name}</div>
+                    <div style="font-size: 11px; background: #E8F5E9; color: #2E7D32; padding: 4px 8px; border-radius: 20px; display: inline-block; margin: 8px 0;">${item.tag}</div>
+                    <div class="text-small">${item.desc}</div>
+                    <div class="text-small" style="color: #999;">${item.gender} · ${item.age}岁</div>
+                    <button class="btn-outline" style="margin-top: 12px; padding: 6px 16px; width: auto;" onclick="event.stopPropagation(); matchDetail(${item.id})">🤝 想约</button>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    // 切换筛选
+    function switchFilter(filter) {
+        currentFilter = filter;
+        
+        const groupContainer = document.getElementById('groupContainer');
+        const activityContainer = document.getElementById('activityContainer');
+        const matchContainer = document.getElementById('matchContainer');
+        const filters = ['all', 'group', 'activity', 'match'];
+        
+        document.querySelectorAll('#page-play .filter-item').forEach((btn, index) => {
+            if (filters[index] === filter) {
+                btn.style.background = '#2E7D32';
+                btn.style.color = 'white';
+            } else {
+                btn.style.background = '#f0f0f0';
+                btn.style.color = '#666';
+            }
+        });
+        
+        if (filter === 'all' || filter === 'group') {
+            groupContainer.style.display = 'block';
+            renderGroupList();
+        } else {
+            groupContainer.style.display = 'none';
+        }
+        
+        if (filter === 'all' || filter === 'activity') {
+            activityContainer.style.display = 'block';
+            renderActivityList();
+        } else {
+            activityContainer.style.display = 'none';
+        }
+        
+        if (filter === 'all' || filter === 'match') {
+            matchContainer.style.display = 'block';
+            renderMatchList();
+        } else {
+            matchContainer.style.display = 'none';
+        }
+    }
+
+    // 加入拼团（带表单）
+    function joinGroup(id) {
+        const item = groupList.find(g => g.id === id);
+        showModal('填写参团信息', 
+            `【${item.name}】\n时间：${item.date} ${item.time}\n价格：¥${item.price}\n含旅游意外险\n\n请填写：\n姓名：______\n电话：______\n人数：______`,
+            () => {
+                showToast(`✅ 参团成功！已加入${item.name}`);
+            }, true);
+    }
+
+    // 加入活动
+    function joinActivity(id) {
+        const item = activityList.find(a => a.id === id);
+        showModal('确认报名', `【${item.name}】\n价格：¥${item.price}\n含旅游意外险\n\n确认报名吗？`, () => {
+            showToast(`✅ 报名成功！核销码：${Math.floor(100000 + Math.random() * 900000)}`);
+        }, true);
+    }
+
+    // 搭子匹配
+    function matchDetail(id) {
+        const item = matchList.find(m => m.id === id);
+        showModal('发送匹配请求', `是否想和${item.name}结伴游玩？\n${item.tag}\n${item.desc}\n\n发送请求后对方会收到通知`, () => {
+            showToast(`🎉 匹配请求已发送给${item.name}`);
+        }, true);
+    }
+
+    // 初始化游玩页
+    function initPlayPage() {
+        document.querySelectorAll('#page-play .filter-item').forEach((btn, index) => {
+            const filters = ['all', 'group', 'activity', 'match'];
+            btn.onclick = () => switchFilter(filters[index]);
+        });
+        switchFilter('all');
+    }
+
+    initPlayPage();
+</script>
+  <script>
+    // ========== 商城页内容 ==========
+    document.getElementById('page-shop').innerHTML = `
+        <!-- 搜索栏 + 购物车入口 -->
+        <div class="card" style="padding: 10px 16px;">
+            <div class="flex-row">
+                <span>🔍</span>
+                <input type="text" placeholder="搜索北碚特产..." style="flex: 1; border: none; outline: none; font-size: 14px;" id="shopSearchInput">
+                <span onclick="viewCart()" style="cursor: pointer; position: relative;">🛒<span id="cartBadge" style="position: absolute; top: -8px; right: -12px; background: #FF6B6B; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; display: none;">0</span></span>
+            </div>
+        </div>
+
+        <!-- 分类导航 -->
+        <div class="horizontal-scroll" style="margin-bottom: 16px;">
+            <div class="category-item active" data-cat="all" style="background: #2E7D32; color: white; padding: 8px 20px; border-radius: 30px; font-size: 13px; cursor: pointer; white-space: nowrap;">🏠 全部</div>
+            <div class="category-item" data-cat="tea" style="background: #f0f0f0; color: #666; padding: 8px 20px; border-radius: 30px; font-size: 13px; cursor: pointer; white-space: nowrap;">🍃 北碚茶叶</div>
+            <div class="category-item" data-cat="snack" style="background: #f0f0f0; color: #666; padding: 8px 20px; border-radius: 30px; font-size: 13px; cursor: pointer; white-space: nowrap;">🍪 特色小吃</div>
+            <div class="category-item" data-cat="fruit" style="background: #f0f0f0; color: #666; padding: 8px 20px; border-radius: 30px; font-size: 13px; cursor: pointer; white-space: nowrap;">🍎 新鲜果蔬</div>
+            <div class="category-item" data-cat="handicraft" style="background: #f0f0f0; color: #666; padding: 8px 20px; border-radius: 30px; font-size: 13px; cursor: pointer; white-space: nowrap;">🎋 手工艺品</div>
+        </div>
+
+        <!-- 限时秒杀 Banner -->
+        <div class="card" style="background: linear-gradient(135deg, #FF6B6B, #EE5A5A); cursor: pointer;" onclick="showModal('限时秒杀', '每天10点/14点/20点开抢\\n爆款商品限量秒杀\\n\\n⏰ 下一场：14:00')">
+            <div class="flex-between">
+                <div class="flex-row">
+                    <span style="font-size: 32px;">⚡</span>
+                    <div>
+                        <div style="font-weight: 600; color: white;">限时秒杀</div>
+                        <div class="text-small" style="color: rgba(255,255,255,0.8);">每天10/14/20点开抢</div>
+                    </div>
+                </div>
+                <span style="background: rgba(255,255,255,0.3); color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px;">去抢购 &gt;</span>
+            </div>
+        </div>
+
+        <!-- 商品网格 -->
+        <div id="productGrid" class="product-grid"></div>
+
+        <!-- 满减优惠提示 -->
+        <div class="card" style="background: linear-gradient(135deg, #FFF8E1, #FFECB3);">
+            <div class="flex-row">
+                <span>🎁</span>
+                <div>
+                    <div style="font-weight: 500;">满减优惠</div>
+                    <div class="text-small">满88减10 | 满168减25 | 满268减45</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 自提点 -->
+        <div class="card flex-between" style="cursor: pointer;" onclick="showPickupPoints()">
+            <div class="flex-row">
+                <span style="font-size: 24px;">📍</span>
+                <div>
+                    <div style="font-weight: 500;">附近自提点</div>
+                    <div class="text-small">偏岩古镇游客中心 · 200m</div>
+                </div>
+            </div>
+            <span style="font-size: 24px; color: #ccc;">›</span>
+        </div>
+
+        <!-- 溯源认证 -->
+        <div class="card">
+            <div class="flex-row" style="margin-bottom: 12px;">
+                <span style="font-size: 24px;">🔍</span>
+                <span style="font-weight: 500;">北碚农产品溯源</span>
+            </div>
+            <div style="display: flex; justify-content: space-around;">
+                <div class="flex-column" style="align-items: center;"><span>🌾</span><span class="text-small">产地溯源</span></div>
+                <div class="flex-column" style="align-items: center;"><span>✅</span><span class="text-small">品质认证</span></div>
+                <div class="flex-column" style="align-items: center;"><span>📦</span><span class="text-small">批次可查</span></div>
+                <div class="flex-column" style="align-items: center;"><span>🏷️</span><span class="text-small">品牌包装</span></div>
+            </div>
+        </div>
+    `;
+
+    // ========== 商品数据（北碚真实特产）==========
+    const products = [
+        { id: 1, name: "缙云毛峰", desc: "明前嫩芽·清香甘醇", emoji: "🍃", price: 88, stock: 156, category: "tea", hot: true, rating: 4.8, sales: 234 },
+        { id: 2, name: "北碚豆腐干", desc: "百年工艺·老字号", emoji: "🥢", price: 18, stock: 320, category: "snack", hot: true, rating: 4.6, sales: 567 },
+        { id: 3, name: "三溪口豆腐鱼调料", desc: "地道风味·一料成菜", emoji: "🐟", price: 25, stock: 89, category: "snack", hot: false, rating: 4.5, sales: 123 },
+        { id: 4, name: "西山坪草莓", desc: "当日采摘·香甜多汁", emoji: "🍓", price: 38, stock: 45, category: "fruit", hot: true, rating: 4.9, sales: 89 },
+        { id: 5, name: "偏岩古镇手工豆花", desc: "非遗手艺·嫩滑爽口", emoji: "🥣", price: 12, stock: 200, category: "snack", hot: true, rating: 4.7, sales: 345 },
+        { id: 6, name: "金刀峡野生蜂蜜", desc: "深山采集·纯正天然", emoji: "🍯", price: 68, stock: 34, category: "tea", hot: true, rating: 4.8, sales: 67 },
+        { id: 7, name: "静观腊梅香囊", desc: "非遗手作·芳香四溢", emoji: "🌸", price: 28, stock: 120, category: "handicraft", hot: false, rating: 4.6, sales: 89 },
+        { id: 8, name: "水土麻竹笋", desc: "鲜嫩脆爽·时令山珍", emoji: "🎋", price: 15, stock: 78, category: "fruit", hot: true, rating: 4.7, sales: 156 }
+    ];
+
+    let cart = [];
+    let currentCategory = 'all';
+
+    // 加载购物车
+    function loadCart() {
+        const saved = localStorage.getItem('shoppingCart');
+        if (saved) {
+            cart = JSON.parse(saved);
+        }
+        updateCartBadge();
+    }
+
+    // 保存购物车
+    function saveCart() {
+        localStorage.setItem('shoppingCart', JSON.stringify(cart));
+        updateCartBadge();
+    }
+
+    // 更新购物车角标
+    function updateCartBadge() {
+        const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const badge = document.getElementById('cartBadge');
+        if (badge) {
+            if (count > 0) {
+                badge.style.display = 'inline-block';
+                badge.innerText = count;
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+    }
+
+    // 添加购物车
+    function addToCart(productId) {
+        const product = products.find(p => p.id === productId);
+        
+        if (product.stock <= 0) {
+            showToast('库存不足');
+            return;
+        }
+        
+        const existing = cart.find(item => item.id === productId);
+        
+        if (existing) {
+            if (existing.quantity >= product.stock) {
+                showToast('已达最大购买数量');
+                return;
+            }
+            existing.quantity++;
+        } else {
+            cart.push({
+                id: product.id,
+                name: product.name,
+                price: product.price,
+                emoji: product.emoji,
+                quantity: 1
+            });
+        }
+        
+        saveCart();
+        showToast(`已添加 ${product.name}`);
+    }
+
+    // 立即购买
+    function buyNow(productId) {
+        const product = products.find(p => p.id === productId);
+        if (product.stock <= 0) {
+            showToast('库存不足');
+            return;
+        }
+        simulatePayment(product.price, () => {
+            // 减少库存
+            product.stock--;
+            renderProducts();
+            showToast(`购买成功！${product.name}`);
+        });
+    }
+
+    // 查看购物车
+    function viewCart() {
+        if (cart.length === 0) {
+            showModal('购物车', '🛒 购物车空空如也\n\n快去逛逛吧~');
+            return;
+        }
+        
+        let content = '';
+        let total = 0;
+        cart.forEach((item, idx) => {
+            const subtotal = item.price * item.quantity;
+            total += subtotal;
+            content += `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
+                    <div class="flex-row">
+                        <span style="font-size: 28px;">${item.emoji}</span>
+                        <div>
+                            <div>${item.name}</div>
+                            <div class="flex-row" style="gap: 8px;">
+                                <button class="btn-outline" style="padding: 2px 8px;" onclick="updateQuantity(${idx}, -1)">-</button>
+                                <span>${item.quantity}</span>
+                                <button class="btn-outline" style="padding: 2px 8px;" onclick="updateQuantity(${idx}, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <span style="color: #FF6B6B;">¥${subtotal}</span>
+                        <button class="btn-outline" style="padding: 2px 8px; margin-left: 8px;" onclick="removeCartItem(${idx})">删除</button>
+                    </div>
+                </div>
+            `;
+        });
+        
+        // 计算满减
+        let discount = 0;
+        if (total >= 268) discount = 45;
+        else if (total >= 168) discount = 25;
+        else if (total >= 88) discount = 10;
+        
+        const finalTotal = total - discount;
+        
+        content += `<div style="margin-top: 12px; padding-top: 8px; border-top: 1px solid #eee;">
+            <div class="flex-between"><span>商品总价</span><span>¥${total}</span></div>
+            ${discount > 0 ? `<div class="flex-between text-green"><span>满减优惠</span><span>-¥${discount}</span></div>` : ''}
+            <div class="flex-between" style="margin-top: 8px; font-weight: 600;"><span>实付</span><span>¥${finalTotal}</span></div>
+        </div>`;
+        
+        showModal('我的购物车', content, () => {
+            simulatePayment(finalTotal, () => {
+                cart = [];
+                saveCart();
+                showToast('下单成功！');
+            });
+        }, true);
+    }
+
+    function updateQuantity(index, delta) {
+        const newQty = cart[index].quantity + delta;
+        if (newQty < 1) {
+            removeCartItem(index);
+        } else {
+            cart[index].quantity = newQty;
+            saveCart();
+            viewCart(); // 刷新视图
+        }
+    }
+
+    function removeCartItem(index) {
+        cart.splice(index, 1);
+        saveCart();
+        viewCart();
+    }
+
+    // 显示自提点
+    function showPickupPoints() {
+        showModal('附近自提点', '📍 偏岩古镇游客中心（200m）\n📍 缙云山停车场（800m）\n📍 水土镇农贸市场（2km）\n\n营业时间：09:00-18:00');
+    }
+
+    // 渲染商品网格
+    function renderProducts() {
+        const container = document.getElementById('productGrid');
+        if (!container) return;
+        
+        let filtered = products;
+        if (currentCategory !== 'all') {
+            filtered = products.filter(p => p.category === currentCategory);
+        }
+        
+        let html = '';
+        filtered.forEach(product => {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                stars += i <= Math.floor(product.rating) ? '⭐' : '☆';
+            }
+            html += `
+                <div class="product-card" onclick="showProductDetail(${product.id})">
+                    <div style="position: relative;">
+                        <div class="color-block" style="width: 100%; height: 100px; border-radius: 8px; margin-bottom: 8px; font-size: 48px; display: flex; align-items: center; justify-content: center;">
+                            ${product.emoji}
+                        </div>
+                        ${product.hot ? '<span style="position: absolute; top: 0; left: 0; background: #FF5722; color: white; font-size: 10px; padding: 2px 8px; border-radius: 12px;">🔥 热卖</span>' : ''}
+                        ${product.stock < 50 ? '<span style="position: absolute; top: 0; right: 0; background: #FF9800; color: white; font-size: 10px; padding: 2px 8px; border-radius: 12px;">库存紧张</span>' : ''}
+                    </div>
+                    <div style="font-weight: 500; font-size: 14px;">${product.name}</div>
+                    <div class="stars" style="font-size: 10px;">${stars}</div>
+                    <div style="color: #FF6B6B; font-weight: 600;">¥${product.price}</div>
+                    <div class="flex-between" style="margin-top: 8px;">
+                        <button class="btn-outline" style="padding: 4px 12px; font-size: 11px;" onclick="event.stopPropagation(); addToCart(${product.id})">+购物车</button>
+                        <button class="btn-primary" style="padding: 4px 12px; font-size: 11px; width: auto;" onclick="event.stopPropagation(); buyNow(${product.id})">购买</button>
+                    </div>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+    }
+
+    // 商品详情（含评价）
+    function showProductDetail(id) {
+        const product = products.find(p => p.id === id);
+        let stars = '';
+        for (let i = 1; i <= 5; i++) {
+            stars += i <= Math.floor(product.rating) ? '⭐' : '☆';
+        }
+        showModal(product.name, 
+            `⭐ 评分：${stars} (${product.rating}分)\n📦 销量：${product.sales}件\n💰 价格：¥${product.price}\n📍 产地：北碚本地\n📦 库存：${product.stock}件\n\n${product.desc}\n\n✅ 支持【景区自提】和【快递到家】\n\n📝 用户评价\n用户评价功能开发中...`,
+            null, true);
+    }
+
+    // 切换分类
+    function switchCategory(category) {
+        currentCategory = category;
+        
+        document.querySelectorAll('#page-shop .category-item').forEach(btn => {
+            if (btn.dataset.cat === category) {
+                btn.style.background = '#2E7D32';
+                btn.style.color = 'white';
+            } else {
+                btn.style.background = '#f0f0f0';
+                btn.style.color = '#666';
+            }
+        });
+        
+        renderProducts();
+    }
+
+    // 搜索功能
+    function initShopSearch() {
+        const searchInput = document.getElementById('shopSearchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const keyword = e.target.value.toLowerCase();
+                let filtered = products.filter(p => p.category === currentCategory || currentCategory === 'all');
+                if (keyword) {
+                    filtered = filtered.filter(p => p.name.toLowerCase().includes(keyword));
+                }
+                
+                let html = '';
+                filtered.forEach(product => {
+                    html += `
+                        <div class="product-card" onclick="showProductDetail(${product.id})">
+                            <div class="color-block" style="width: 100%; height: 100px; border-radius: 8px; margin-bottom: 8px; font-size: 48px; display: flex; align-items: center; justify-content: center;">
+                                ${product.emoji}
+                            </div>
+                            <div style="font-weight: 500;">${product.name}</div>
+                            <div class="text-small">${product.desc}</div>
+                            <div style="color: #FF6B6B;">¥${product.price}</div>
+                            <button class="btn-outline" style="margin-top: 8px; padding: 4px 12px;" onclick="event.stopPropagation(); addToCart(${product.id})">+购物车</button>
+                        </div>
+                    `;
+                });
+                
+                if (filtered.length === 0) {
+                    html = '<div style="text-align: center; padding: 40px; color: #999;">暂无相关商品</div>';
+                }
+                document.getElementById('productGrid').innerHTML = html;
+            });
+        }
+    }
+
+    // 初始化商城页
+    function initShopPage() {
+        loadCart();
+        renderProducts();
+        initShopSearch();
+        
+        document.querySelectorAll('#page-shop .category-item').forEach(btn => {
+            btn.onclick = () => {
+                switchCategory(btn.dataset.cat);
+            };
+        });
+    }
+
+    initShopPage();
+</script>
+
+
+<script>
+    // ========== 个人中心页内容 ==========
+    document.getElementById('page-profile').innerHTML = `
+        <!-- 用户信息卡片 -->
+        <div id="userCard" class="card login-card" style="background: linear-gradient(135deg, #2E7D32, #1B5E20); color: white;" onclick="login()">
+            <div class="flex-row">
+                <div id="userAvatar" style="background: rgba(255,255,255,0.2); border-radius: 50%; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 32px;">👤</div>
+                <div style="flex: 1;">
+                    <div id="userName" style="font-size: 18px; font-weight: 600;">点击登录</div>
+                    <div id="userRole" style="font-size: 12px; opacity: 0.8;">🌾 游客</div>
+                </div>
+                <div style="text-align: center; background: rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 12px;" onclick="event.stopPropagation(); showMyQR()">
+                    <div>📱</div>
+                    <div style="font-size: 10px;">核销码</div>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-around; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.2);">
+                <div style="text-align: center; cursor: pointer;" onclick="event.stopPropagation(); window.viewOrders()">
+                    <div style="font-size: 20px; font-weight: 700;" id="orderCount">0</div>
+                    <div style="font-size: 11px;">订单</div>
+                </div>
+                <div style="text-align: center; cursor: pointer;" onclick="event.stopPropagation(); viewCoupons()">
+                    <div style="font-size: 20px; font-weight: 700;" id="couponCount">2</div>
+                    <div style="font-size: 11px;">优惠券</div>
+                </div>
+                <div style="text-align: center; cursor: pointer;" onclick="event.stopPropagation(); viewStamps()">
+                    <div style="font-size: 20px; font-weight: 700;" id="stampCountProfile">0</div>
+                    <div style="font-size: 11px;">印章</div>
+                </div>
+                <div style="text-align: center; cursor: pointer;" onclick="event.stopPropagation(); viewPoints()">
+                    <div style="font-size: 20px; font-weight: 700;" id="pointsCount">280</div>
+                    <div style="font-size: 11px;">积分</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 角色切换入口 -->
+        <div class="card flex-between" style="cursor: pointer;" onclick="switchToFarmer()">
+            <div class="flex-row">
+                <span style="font-size: 28px;">🌾</span>
+                <div>
+                    <div style="font-weight: 500;">切换到农户端</div>
+                    <div class="text-small">管理商品·核销订单·查看收益</div>
+                </div>
+            </div>
+            <span style="font-size: 24px; color: #ccc;">›</span>
+        </div>
+
+        <!-- 我的订单快捷入口 -->
+        <div class="card">
+            <div class="flex-between" style="margin-bottom: 16px;">
+                <span style="font-weight: 600;">📋 我的订单</span>
+                <span style="color: #2E7D32; font-size: 12px; cursor: pointer;" onclick="window.viewOrders()">查看全部 &gt;</span>
+            </div>
+            <div style="display: flex; justify-content: space-around;">
+                <div class="flex-column" style="align-items: center; cursor: pointer;" onclick="window.viewOrdersByStatus('pending')">
+                    <span style="font-size: 24px;">⏳</span>
+                    <span class="text-small">待付款</span>
+                </div>
+                <div class="flex-column" style="align-items: center; cursor: pointer;" onclick="window.viewOrdersByStatus('paid')">
+                    <span style="font-size: 24px;">🚚</span>
+                    <span class="text-small">待收货</span>
+                </div>
+                <div class="flex-column" style="align-items: center; cursor: pointer;" onclick="window.viewOrdersByStatus('pickup')">
+                    <span style="font-size: 24px;">📍</span>
+                    <span class="text-small">待自提</span>
+                </div>
+                <div class="flex-column" style="align-items: center; cursor: pointer;" onclick="window.viewOrdersByStatus('completed')">
+                    <span style="font-size: 24px;">✅</span>
+                    <span class="text-small">已完成</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 我的服务 -->
+        <div class="card">
+            <div style="font-weight: 600; margin-bottom: 16px;">🛠️ 我的服务</div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; text-align: center;">
+                <div style="cursor: pointer;" onclick="window.viewMyGroups()"><span style="font-size: 28px;">👥</span><div class="text-small">我的拼团</div></div>
+                <div style="cursor: pointer;" onclick="window.viewMyActivities()"><span style="font-size: 28px;">🎉</span><div class="text-small">报名活动</div></div>
+                <div style="cursor: pointer;" onclick="window.viewCheckinHistory()"><span style="font-size: 28px;">✅</span><div class="text-small">打卡记录</div></div>
+                <div style="cursor: pointer;" onclick="window.viewFavorites()"><span style="font-size: 28px;">❤️</span><div class="text-small">我的收藏</div></div>
+                <div style="cursor: pointer;" onclick="viewStamps()"><span style="font-size: 28px;">🎖️</span><div class="text-small">我的印章</div></div>
+                <div style="cursor: pointer;" onclick="viewPoints()"><span style="font-size: 28px;">⭐</span><div class="text-small">积分商城</div></div>
+                <div style="cursor: pointer;" onclick="window.viewAddress()"><span style="font-size: 28px;">📍</span><div class="text-small">收货地址</div></div>
+                <div style="cursor: pointer;" onclick="window.contactService()"><span style="font-size: 28px;">📞</span><div class="text-small">联系客服</div></div>
+            </div>
+        </div>
+
+        <!-- 邀请好友赚积分 -->
+        <div class="card flex-between" style="cursor: pointer;" onclick="window.inviteFriend()">
+            <div class="flex-row">
+                <span style="font-size: 28px;">📤</span>
+                <div>
+                    <div style="font-weight: 500;">邀请好友</div>
+                    <div class="text-small">邀请得好礼，赚积分</div>
+                </div>
+            </div>
+            <span style="font-size: 24px; color: #ccc;">›</span>
+        </div>
+
+        <!-- 退出登录按钮 -->
+        <div id="logoutBtn" class="card" style="text-align: center; color: #FF6B6B; cursor: pointer; display: none;" onclick="logout()">
+            退出登录
+        </div>
+    `;
+
+    // ========== 个人中心基础函数 ==========
+    
+    function updateUserUI() {
+        const userNameSpan = document.getElementById('userName');
+        const userRoleSpan = document.getElementById('userRole');
+        const logoutBtn = document.getElementById('logoutBtn');
+        
+        if (window.isLogin) {
+            if (userNameSpan) userNameSpan.innerText = window.userInfo.nickName || '北碚游客';
+            if (userRoleSpan) userRoleSpan.innerText = '🌾 游客';
+            if (logoutBtn) logoutBtn.style.display = 'block';
+        } else {
+            if (userNameSpan) userNameSpan.innerText = '点击登录';
+            if (userRoleSpan) userRoleSpan.innerText = '🌾 游客';
+            if (logoutBtn) logoutBtn.style.display = 'none';
+        }
+    }
+
+    function login() {
+        if (window.isLogin) return;
+        showModal('登录', '微信一键登录（演示版）\n\n登录后可享受：\n• 订单管理\n• 积分累计\n• 收藏商品\n• 打卡记录', () => {
+            window.isLogin = true;
+            window.userInfo = { nickName: '北碚游客', avatar: '👤', phone: '138****0000', joinDate: '2024-05-16' };
+            localStorage.setItem('isLogin', 'true');
+            localStorage.setItem('userInfo', JSON.stringify(window.userInfo));
+            updateUserUI();
+            showToast('登录成功，+50积分');
+            const pointsSpan = document.getElementById('pointsCount');
+            if (pointsSpan) {
+                const currentPoints = parseInt(pointsSpan.innerText) || 0;
+                pointsSpan.innerText = currentPoints + 50;
+                localStorage.setItem('userPoints', currentPoints + 50);
+            }
+            if (typeof window.loadAllData === 'function') window.loadAllData();
+            if (typeof window.updatePersonalCenter === 'function') window.updatePersonalCenter();
+        }, true);
+    }
+
+    function logout() {
+        showModal('提示', '确定要退出登录吗？', () => {
+            window.isLogin = false;
+            window.userInfo = {};
+            localStorage.removeItem('isLogin');
+            localStorage.removeItem('userInfo');
+            updateUserUI();
+            showToast('已退出');
+        }, true);
+    }
+
+    function switchToFarmer() {
+        if (!window.isLogin) {
+            showToast('请先登录');
+            return;
+        }
+        if (typeof switchTab === 'function') {
+            switchTab('farmer');
+        } else {
+            document.querySelector('.tab-item[data-page="farmer"]').click();
+        }
+        showToast('已切换到农户端');
+    }
+
+    function showMyQR() {
+        if (!window.isLogin) {
+            showToast('请先登录');
+            return;
+        }
+        showModal('我的核销码', '演示版核销码：8888 6666 1234\n\n出示此码给农户扫码核销');
+    }
+
+    function viewCoupons() {
+        showModal('我的优惠券', '可用优惠券：\n\n🎫 农家菜8折券（满100可用）\n🎫 满50减10元券\n🎫 农产品满减券（满80减15）');
+    }
+
+    function viewStamps() {
+        const savedSpots = localStorage.getItem('checkinSpots');
+        let count = 0;
+        if (savedSpots) {
+            const spots = JSON.parse(savedSpots);
+            count = spots.filter(s => s.checked).length;
+        }
+        showModal('我的印章', `已获得印章：${count}/9枚\n\n集满9枚可兑换好礼！`);
+    }
+
+    function viewPoints() {
+        const points = localStorage.getItem('userPoints') || 280;
+        showModal('积分商城', `当前积分：${points}\n\n可兑换：\n• 300积分 → 10元优惠券\n• 500积分 → 农家菜1份\n• 800积分 → 免费门票`);
+    }
+
+    function initProfilePage() {
+        const savedLogin = localStorage.getItem('isLogin');
+        if (savedLogin === 'true') {
+            window.isLogin = true;
+            window.userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+        }
+        updateUserUI();
+        if (typeof window.loadAllData === 'function') window.loadAllData();
+        if (typeof window.updatePersonalCenter === 'function') window.updatePersonalCenter();
+    }
+
+    initProfilePage();
+</script>
+
+
+
+   <script>
+    // ========== 农户端内容 ==========
+    document.getElementById('page-farmer').innerHTML = `
+        <!-- 农户信息卡片 -->
+        <div class="card" style="background: linear-gradient(135deg, #2E7D32, #1B5E20); color: white;">
+            <div class="flex-row">
+                <div style="background: rgba(255,255,255,0.2); border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; font-size: 32px;">👨‍🌾</div>
+                <div style="flex: 1;">
+                    <div style="font-size: 18px; font-weight: 600;" id="farmerName">张大姐</div>
+                    <div style="font-size: 11px; opacity: 0.9;">偏岩古镇农家特产店 · 认证农户</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; font-size: 10px;">⭐ 4.8分</div>
+            </div>
+            <div style="display: flex; justify-content: space-around; margin: 16px 0; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.2); border-bottom: 1px solid rgba(255,255,255,0.2);">
+                <div style="text-align: center;">
+                    <div id="todayIncome" style="font-size: 22px; font-weight: 700;">568</div>
+                    <div style="font-size: 10px;">今日收入(元)</div>
+                </div>
+                <div style="text-align: center;">
+                    <div id="monthIncome" style="font-size: 22px; font-weight: 700;">12480</div>
+                    <div style="font-size: 10px;">本月收入(元)</div>
+                </div>
+                <div style="text-align: center;">
+                    <div id="pendingOrdersCount" style="font-size: 22px; font-weight: 700;">5</div>
+                    <div style="font-size: 10px;">待处理订单</div>
+                </div>
+            </div>
+            <button class="btn-primary" style="background: rgba(255,255,255,0.2); margin-top: 4px;" onclick="withdrawMoney()">💰 一键提现</button>
+        </div>
+
+        <!-- 快捷操作 -->
+        <div class="card">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); text-align: center;">
+                <div style="cursor: pointer;" onclick="scanToVerify()"><span style="font-size: 28px;">📷</span><div class="text-small">扫码核销</div></div>
+                <div style="cursor: pointer;" onclick="quickAddProduct()"><span style="font-size: 28px;">📸</span><div class="text-small">拍照上架</div></div>
+                <div style="cursor: pointer;" onclick="viewStats()"><span style="font-size: 28px;">📊</span><div class="text-small">经营报表</div></div>
+                <div style="cursor: pointer;" onclick="viewIncomeList()"><span style="font-size: 28px;">💰</span><div class="text-small">收益明细</div></div>
+            </div>
+        </div>
+
+        <!-- Tab 切换 -->
+        <div style="display: flex; gap: 8px; background: white; border-radius: 40px; padding: 6px; margin-bottom: 16px;">
+            <div id="farmerTabProducts" class="farmer-tab active" style="flex: 1; text-align: center; padding: 10px; border-radius: 30px; background: #2E7D32; color: white; cursor: pointer;">📦 商品管理</div>
+            <div id="farmerTabOrders" class="farmer-tab" style="flex: 1; text-align: center; padding: 10px; border-radius: 30px; background: #f0f0f0; color: #666; cursor: pointer;">📋 订单核销</div>
+            <div id="farmerTabActivities" class="farmer-tab" style="flex: 1; text-align: center; padding: 10px; border-radius: 30px; background: #f0f0f0; color: #666; cursor: pointer;">🎪 活动管理</div>
+        </div>
+
+        <!-- 商品管理面板 -->
+        <div id="farmerProductsPanel">
+            <div class="card" style="text-align: center; border: 2px dashed #2E7D32; cursor: pointer;" onclick="quickAddProduct()">
+                <span style="font-size: 20px;">➕ 添加新商品</span>
+                <div class="text-small">支持拍照上传图片</div>
+            </div>
+            <div id="farmerProductList"></div>
+        </div>
+
+        <!-- 订单核销面板（初始隐藏） -->
+        <div id="farmerOrdersPanel" style="display: none;">
+            <div class="card" style="background: linear-gradient(135deg, #E8F5E9, #C8E6C9); cursor: pointer;" onclick="scanToVerify()">
+                <div class="flex-row">
+                    <span style="font-size: 28px;">📷</span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">扫码核销订单</div>
+                        <div class="text-small">扫描用户核销码，快速完成核销</div>
+                    </div>
+                    <span style="font-size: 24px;">›</span>
+                </div>
+            </div>
+            <div id="pendingOrderList"></div>
+            <div id="verifiedOrderSection" style="margin-top: 16px;">
+                <div style="font-weight: 600; margin-bottom: 12px;">✅ 已核销订单</div>
+                <div id="verifiedOrderList"></div>
+            </div>
+        </div>
+
+        <!-- 活动管理面板（初始隐藏） -->
+        <div id="farmerActivitiesPanel" style="display: none;">
+            <div class="card" style="text-align: center; border: 2px dashed #2E7D32; cursor: pointer;" onclick="createActivity()">
+                <span style="font-size: 20px;">➕ 发起新活动</span>
+                <div class="text-small">吸引更多游客参与</div>
+            </div>
+            <div id="farmerActivityList"></div>
+        </div>
+
+        <!-- 经营小贴士 -->
+        <div class="card" style="background: #F3E5F5;">
+            <div class="flex-row">
+                <span>💡</span>
+                <div>
+                    <div style="font-weight: 500;">经营小贴士</div>
+                    <div class="text-small">今日曝光量 ↑12% · 建议上架当季特产</div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // ========== 农户端数据 ==========
+    let farmerProducts = [
+        { id: 1, name: "缙云毛峰", emoji: "🍃", price: 88, stock: 156, sales: 89, rating: 4.8 },
+        { id: 2, name: "北碚豆腐干", emoji: "🥢", price: 18, stock: 320, sales: 245, rating: 4.6 },
+        { id: 3, name: "西山坪草莓", emoji: "🍓", price: 38, stock: 45, sales: 67, rating: 4.9 },
+        { id: 4, name: "金刀峡蜂蜜", emoji: "🍯", price: 68, stock: 34, sales: 56, rating: 4.8 },
+        { id: 5, name: "水土麻竹笋", emoji: "🎋", price: 15, stock: 78, sales: 123, rating: 4.7 }
+    ];
+
+    let pendingOrders = [
+        { id: 1, name: "缙云毛峰", emoji: "🍃", userName: "王先生", verifyCode: "8888 6666 001", price: 88, orderTime: "2024-05-16 09:30" },
+        { id: 2, name: "北碚豆腐干 x2", emoji: "🥢", userName: "李女士", verifyCode: "8888 6666 002", price: 36, orderTime: "2024-05-16 10:15" },
+        { id: 3, name: "西山坪草莓", emoji: "🍓", userName: "赵先生", verifyCode: "8888 6666 003", price: 38, orderTime: "2024-05-16 11:00" },
+        { id: 4, name: "金刀峡蜂蜜", emoji: "🍯", userName: "陈阿姨", verifyCode: "8888 6666 004", price: 68, orderTime: "2024-05-15 14:20" },
+        { id: 5, name: "水土麻竹笋", emoji: "🎋", userName: "刘小姐", verifyCode: "8888 6666 005", price: 15, orderTime: "2024-05-15 16:45" }
+    ];
+
+    let verifiedOrders = [
+        { id: 6, name: "静观腊梅香囊", emoji: "🌸", verifyTime: "2024-05-15 10:30", price: 28 },
+        { id: 7, name: "偏岩手工豆花", emoji: "🥣", verifyTime: "2024-05-14 15:20", price: 12 }
+    ];
+
+    let farmerActivities = [
+        { id: 1, name: "草莓采摘季", emoji: "🍓", date: "5月25日", time: "09:00-17:00", location: "七彩田园农场", current: 28, max: 50, status: "进行中", price: 58 },
+        { id: 2, name: "乡村美食品鉴", emoji: "🍲", date: "5月28日", time: "11:00-14:00", location: "老街上席馆", current: 12, max: 30, status: "报名中", price: 88 },
+        { id: 3, name: "缙云山徒步", emoji: "⛰️", date: "5月30日", time: "08:00-16:00", location: "缙云山景区", current: 8, max: 20, status: "报名中", price: 68 }
+    ];
+
+    let farmerCurrentTab = 'products';
+
+    // 渲染商品列表
+    function renderFarmerProducts() {
+        const container = document.getElementById('farmerProductList');
+        if (!container) return;
+        
+        let html = '';
+        farmerProducts.forEach(p => {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                stars += i <= Math.floor(p.rating) ? '⭐' : '☆';
+            }
+            html += `
+                <div class="card" style="margin-bottom: 12px;">
+                    <div class="flex-between">
+                        <div class="flex-row">
+                            <div class="color-block" style="width: 50px; height: 50px; border-radius: 12px; font-size: 28px; display: flex; align-items: center; justify-content: center;">${p.emoji}</div>
+                            <div>
+                                <div style="font-weight: 500;">${p.name}</div>
+                                <div class="stars" style="font-size: 10px;">${stars}</div>
+                                <div class="text-small">¥${p.price} | 库存:${p.stock} | 销量:${p.sales}</div>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn-outline" style="padding: 4px 12px; margin-right: 8px;" onclick="editProduct(${p.id})">编辑</button>
+                            <button class="btn-outline" style="padding: 4px 12px; color: #FF6B6B; border-color: #FF6B6B;" onclick="deleteProduct(${p.id})">删除</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // 渲染待核销订单
+    function renderPendingOrders() {
+        const container = document.getElementById('pendingOrderList');
+        if (!container) return;
+        
+        let html = '<div style="font-weight: 600; margin-bottom: 12px;">⏳ 待核销订单</div>';
+        pendingOrders.forEach(order => {
+            html += `
+                <div class="card" style="margin-bottom: 12px;">
+                    <div class="flex-between">
+                        <div class="flex-row">
+                            <span style="font-size: 28px;">${order.emoji}</span>
+                            <span style="font-weight: 500;">${order.name}</span>
+                        </div>
+                        <span style="background: #FFF3E0; color: #FF9800; padding: 2px 10px; border-radius: 20px; font-size: 11px;">待核销</span>
+                    </div>
+                    <div class="text-small" style="margin: 8px 0;">👤 ${order.userName} | 金额 ¥${order.price}</div>
+                    <div class="text-small">🔢 核销码: ${order.verifyCode}</div>
+                    <div class="text-small">📅 下单时间: ${order.orderTime}</div>
+                    <button class="btn-primary" style="margin-top: 12px;" onclick="verifyOrder(${order.id})">✅ 确认核销</button>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+        document.getElementById('pendingOrdersCount').innerText = pendingOrders.length;
+    }
+
+    // 渲染已核销订单
+    function renderVerifiedOrders() {
+        const container = document.getElementById('verifiedOrderList');
+        if (!container) return;
+        
+        let html = '';
+        verifiedOrders.forEach(order => {
+            html += `
+                <div class="card" style="margin-bottom: 12px; background: #f9f9f9;">
+                    <div class="flex-between">
+                        <div class="flex-row"><span style="font-size: 24px;">${order.emoji}</span><span>${order.name}</span></div>
+                        <span style="color: #2E7D32;">✅ 已核销</span>
+                    </div>
+                    <div class="text-small">核销时间: ${order.verifyTime}</div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // 渲染活动列表
+    function renderFarmerActivities() {
+        const container = document.getElementById('farmerActivityList');
+        if (!container) return;
+        
+        let html = '';
+        farmerActivities.forEach(act => {
+            html += `
+                <div class="card" style="margin-bottom: 12px;">
+                    <div class="flex-between">
+                        <div class="flex-row">
+                            <span style="font-size: 28px;">${act.emoji}</span>
+                            <span style="font-weight: 500;">${act.name}</span>
+                        </div>
+                        <span style="background: ${act.status === '进行中' ? '#E8F5E9' : '#f0f0f0'}; color: ${act.status === '进行中' ? '#2E7D32' : '#666'}; padding: 2px 10px; border-radius: 20px; font-size: 11px;">${act.status}</span>
+                    </div>
+                    <div class="text-small" style="margin: 8px 0;">📅 ${act.date} ${act.time}</div>
+                    <div class="text-small">📍 ${act.location}</div>
+                    <div class="text-small">💰 ¥${act.price}/人</div>
+                    <div class="text-small">👥 已报名: ${act.current}/${act.max}人</div>
+                    <div class="progress-bar" style="margin: 8px 0;"><div class="progress-fill" style="width: ${(act.current/act.max)*100}%;"></div></div>
+                    <div class="flex-between" style="margin-top: 12px;">
+                        <button class="btn-outline" style="padding: 6px;" onclick="manageActivity(${act.id})">管理活动</button>
+                        <button class="btn-outline" style="padding: 6px;" onclick="shareActivity(${act.id})">分享活动</button>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // 核销订单
+    function verifyOrder(orderId) {
+        const order = pendingOrders.find(o => o.id === orderId);
+        showModal('确认核销', `订单：${order.name}\n用户：${order.userName}\n金额：¥${order.price}`, () => {
+            pendingOrders = pendingOrders.filter(o => o.id !== orderId);
+            verifiedOrders.unshift({ ...order, verifyTime: new Date().toLocaleString() });
+            renderPendingOrders();
+            renderVerifiedOrders();
+            
+            const todayIncomeSpan = document.getElementById('todayIncome');
+            if (todayIncomeSpan) {
+                const newIncome = parseInt(todayIncomeSpan.innerText) + order.price;
+                todayIncomeSpan.innerText = newIncome;
+            }
+            showToast('核销成功');
+        }, true);
+    }
+
+    // 扫码核销（手动输入模拟）
+    function scanToVerify() {
+        showModal('扫码核销', '请输入用户出示的核销码\n\n核销码格式：8位数字\n示例：88886666', (code) => {
+            if (code && code.length >= 8) {
+                const cleanCode = code.replace(/\s/g, '');
+                const order = pendingOrders.find(o => o.verifyCode.replace(/\s/g, '') === cleanCode);
+                if (order) {
+                    verifyOrder(order.id);
+                } else {
+                    showToast('核销码无效，请核对后重试');
+                }
+            } else {
+                showToast('请输入正确的8位核销码');
+            }
+        }, true);
+        
+        // 创建输入框弹窗
+        const mask = document.querySelector('.modal-mask:last-child');
+        if (mask) {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.placeholder = '请输入8位核销码';
+            input.style.cssText = 'width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin: 12px 0; font-size: 16px; text-align: center;';
+            const content = mask.querySelector('.modal-content');
+            content.appendChild(input);
+            const confirmBtn = mask.querySelector('.modal-confirm');
+            const originalOnClick = confirmBtn.onclick;
+            confirmBtn.onclick = () => {
+                const code = input.value;
+                if (code && code.length >= 8) {
+                    mask.remove();
+                    const cleanCode = code.replace(/\s/g, '');
+                    const order = pendingOrders.find(o => o.verifyCode.replace(/\s/g, '') === cleanCode);
+                    if (order) {
+                        verifyOrder(order.id);
+                    } else {
+                        showToast('核销码无效');
+                    }
+                } else {
+                    showToast('请输入8位核销码');
+                }
+            };
+        }
+    }
+
+    // 快速上架商品
+    function quickAddProduct() {
+        showModal('上架新商品', '请填写商品信息', null, true);
+        
+        const mask = document.querySelector('.modal-mask:last-child');
+        if (mask) {
+            const content = mask.querySelector('.modal-content');
+            content.innerHTML = `
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; margin-bottom: 4px;">商品名称</label>
+                    <input type="text" id="newProductName" placeholder="例：北碚特产" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; margin-bottom: 4px;">商品价格 (¥)</label>
+                    <input type="number" id="newProductPrice" placeholder="例：28" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; margin-bottom: 4px;">商品emoji</label>
+                    <div style="display: flex; gap: 8px;">
+                        <span style="font-size: 32px; cursor: pointer;" onclick="selectEmoji('🍃')">🍃</span>
+                        <span style="font-size: 32px; cursor: pointer;" onclick="selectEmoji('🥢')">🥢</span>
+                        <span style="font-size: 32px; cursor: pointer;" onclick="selectEmoji('🍓')">🍓</span>
+                        <span style="font-size: 32px; cursor: pointer;" onclick="selectEmoji('🍯')">🍯</span>
+                        <span style="font-size: 32px; cursor: pointer;" onclick="selectEmoji('🌸')">🌸</span>
+                        <span style="font-size: 32px; cursor: pointer;" onclick="selectEmoji('🎋')">🎋</span>
+                    </div>
+                    <input type="hidden" id="selectedEmoji" value="🆕">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; margin-bottom: 4px;">初始库存</label>
+                    <input type="number" id="newProductStock" placeholder="例：100" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px;" value="50">
+                </div>
+            `;
+            
+            window.selectEmoji = (emoji) => {
+                document.getElementById('selectedEmoji').value = emoji;
+                showToast(`已选择 ${emoji}`);
+            };
+            
+            const confirmBtn = mask.querySelector('.modal-confirm');
+            confirmBtn.onclick = () => {
+                const name = document.getElementById('newProductName').value;
+                const price = document.getElementById('newProductPrice').value;
+                const emoji = document.getElementById('selectedEmoji').value;
+                const stock = document.getElementById('newProductStock').value;
+                
+                if (!name || !price) {
+                    showToast('请填写商品名称和价格');
+                    return;
+                }
+                
+                const newProduct = {
+                    id: farmerProducts.length + 1,
+                    name: name,
+                    emoji: emoji,
+                    price: parseInt(price),
+                    stock: parseInt(stock),
+                    sales: 0,
+                    rating: 5.0
+                };
+                farmerProducts.unshift(newProduct);
+                renderFarmerProducts();
+                mask.remove();
+                showToast('上架成功！');
+            };
+        }
+    }
+
+    // 编辑商品
+    function editProduct(id) {
+        const product = farmerProducts.find(p => p.id === id);
+        showModal('编辑商品', `修改「${product.name}」`, null, true);
+        
+        const mask = document.querySelector('.modal-mask:last-child');
+        if (mask) {
+            const content = mask.querySelector('.modal-content');
+            content.innerHTML = `
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; margin-bottom: 4px;">商品价格 (¥)</label>
+                    <input type="number" id="editPrice" value="${product.price}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; margin-bottom: 4px;">库存数量</label>
+                    <input type="number" id="editStock" value="${product.stock}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px;">
+                </div>
+            `;
+            
+            const confirmBtn = mask.querySelector('.modal-confirm');
+            confirmBtn.onclick = () => {
+                product.price = parseInt(document.getElementById('editPrice').value);
+                product.stock = parseInt(document.getElementById('editStock').value);
+                renderFarmerProducts();
+                mask.remove();
+                showToast('修改成功');
+            };
+        }
+    }
+
+    // 删除商品
+    function deleteProduct(id) {
+        showModal('确认删除', '确定要删除该商品吗？删除后不可恢复', () => {
+            farmerProducts = farmerProducts.filter(p => p.id !== id);
+            renderFarmerProducts();
+            showToast('已删除');
+        }, true);
+    }
+
+    // 提现
+    function withdrawMoney() {
+        const todayIncome = document.getElementById('todayIncome').innerText;
+        showModal('提现', `可提现金额：¥${todayIncome}\n将发放至微信零钱\n预计到账时间：1-3个工作日`, () => {
+            showToast('提现申请已提交');
+            document.getElementById('todayIncome').innerText = '0';
+        }, true);
+    }
+
+    // 经营报表
+    function viewStats() {
+        const totalSales = farmerProducts.reduce((s, p) => s + p.sales, 0);
+        const totalValue = farmerProducts.reduce((s, p) => s + (p.price * p.sales), 0);
+        showModal('经营报表', `📊 数据概览\n\n本月收入：¥12480\n今日收入：¥${document.getElementById('todayIncome').innerText}\n待处理订单：${pendingOrders.length}\n商品总数：${farmerProducts.length}\n总销量：${totalSales}件\n总销售额：¥${totalValue}\n\n⭐ 店铺评分：4.8分\n📈 近7天曝光：+12%`);
+    }
+
+    // 收益明细
+    function viewIncomeList() {
+        showModal('收益明细', '📅 2024年5月\n\n5月16日 +¥568\n5月15日 +¥432\n5月14日 +¥586\n5月13日 +¥398\n5月12日 +¥724\n\n总计：¥12480');
+    }
+
+    // 创建活动
+    function createActivity() {
+        showModal('发起新活动', '请填写活动信息', null, true);
+        
+        const mask = document.querySelector('.modal-mask:last-child');
+        if (mask) {
+            const content = mask.querySelector('.modal-content');
+            content.innerHTML = `
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; margin-bottom: 4px;">活动名称</label>
+                    <input type="text" id="actName" placeholder="例：周末采摘节" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; margin-bottom: 4px;">活动日期</label>
+                    <input type="text" id="actDate" placeholder="例：5月30日" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; margin-bottom: 4px;">活动价格 (¥)</label>
+                    <input type="number" id="actPrice" placeholder="例：58" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 13px; margin-bottom: 4px;">人数上限</label>
+                    <input type="number" id="actMax" placeholder="例：30" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px;" value="20">
+                </div>
+            `;
+            
+            const confirmBtn = mask.querySelector('.modal-confirm');
+            confirmBtn.onclick = () => {
+                const name = document.getElementById('actName').value;
+                const date = document.getElementById('actDate').value;
+                const price = document.getElementById('actPrice').value;
+                const max = document.getElementById('actMax').value;
+                
+                if (!name || !date || !price) {
+                    showToast('请填写完整信息');
+                    return;
+                }
+                
+                farmerActivities.push({
+                    id: farmerActivities.length + 1,
+                    name: name,
+                    emoji: "🎉",
+                    date: date,
+                    time: "09:00-17:00",
+                    location: "北碚区",
+                    current: 0,
+                    max: parseInt(max),
+                    status: "报名中",
+                    price: parseInt(price)
+                });
+                renderFarmerActivities();
+                mask.remove();
+                showToast('活动创建成功');
+            };
+        }
+    }
+
+    // 管理活动
+    function manageActivity(id) {
+        const act = farmerActivities.find(a => a.id === id);
+        showModal('活动管理', `【${act.name}】\n\n当前报名：${act.current}/${act.max}人\n状态：${act.status}\n\n可修改活动时间、地点、人数上限\n可查看报名列表`, () => {
+            showToast('演示版：活动管理功能');
+        }, true);
+    }
+
+    // 分享活动
+    function shareActivity(id) {
+        const act = farmerActivities.find(a => a.id === id);
+        showModal('分享活动', `分享「${act.name}」给好友\n\n生成活动海报\n分享到朋友圈\n复制活动链接`, () => {
+            showToast('活动分享海报已生成');
+        }, true);
+    }
+
+    // 农户端Tab切换
+    function initFarmerTabs() {
+        const productsTab = document.getElementById('farmerTabProducts');
+        const ordersTab = document.getElementById('farmerTabOrders');
+        const activitiesTab = document.getElementById('farmerTabActivities');
+        const productsPanel = document.getElementById('farmerProductsPanel');
+        const ordersPanel = document.getElementById('farmerOrdersPanel');
+        const activitiesPanel = document.getElementById('farmerActivitiesPanel');
+        
+        function setActive(active) {
+            [productsTab, ordersTab, activitiesTab].forEach(tab => {
+                tab.style.background = '#f0f0f0';
+                tab.style.color = '#666';
+            });
+            if (active === 'products') {
+                productsTab.style.background = '#2E7D32';
+                productsTab.style.color = 'white';
+                productsPanel.style.display = 'block';
+                ordersPanel.style.display = 'none';
+                activitiesPanel.style.display = 'none';
+                renderFarmerProducts();
+            } else if (active === 'orders') {
+                ordersTab.style.background = '#2E7D32';
+                ordersTab.style.color = 'white';
+                productsPanel.style.display = 'none';
+                ordersPanel.style.display = 'block';
+                activitiesPanel.style.display = 'none';
+                renderPendingOrders();
+                renderVerifiedOrders();
+            } else if (active === 'activities') {
+                activitiesTab.style.background = '#2E7D32';
+                activitiesTab.style.color = 'white';
+                productsPanel.style.display = 'none';
+                ordersPanel.style.display = 'none';
+                activitiesPanel.style.display = 'block';
+                renderFarmerActivities();
+            }
+        }
+        
+        productsTab.onclick = () => setActive('products');
+        ordersTab.onclick = () => setActive('orders');
+        activitiesTab.onclick = () => setActive('activities');
+    }
+
+    // 初始化农户端
+    function initFarmerPage() {
+        renderFarmerProducts();
+        renderPendingOrders();
+        renderVerifiedOrders();
+        renderFarmerActivities();
+        initFarmerTabs();
+    }
+
+    initFarmerPage();
+</script>
+
+
+<script>
+// ==============================================
+// == 数据同步中心：确保所有页面数据实时同步 ==
+// ==============================================
+
+// ---------- 1. 全局数据存储结构 ----------
+const AppData = {
+    user: {
+        isLogin: false,
+        info: null,
+        points: 280,
+        coupons: [
+            { id: 1, name: "农家菜8折券", discount: 0.8, condition: "满100可用", expireDate: "2024-06-30" },
+            { id: 2, name: "满50减10元券", discount: 10, condition: "满50可用", expireDate: "2024-06-30" }
+        ]
+    },
+    orders: { pending: [], paid: [], pickup: [], completed: [] },
+    groups: [],
+    activities: [],
+    favorites: [],
+    checkins: []
+};
+
+// ---------- 2. 从localStorage加载所有数据 ----------
+function loadAllData() {
+    const savedLogin = localStorage.getItem('isLogin');
+    AppData.user.isLogin = savedLogin === 'true';
+    if (AppData.user.isLogin) {
+        AppData.user.info = JSON.parse(localStorage.getItem('userInfo') || '{}');
+    }
+    const savedPoints = localStorage.getItem('userPoints');
+    if (savedPoints) AppData.user.points = parseInt(savedPoints);
+    
+    const savedCheckins = localStorage.getItem('checkinSpots');
+    if (savedCheckins) AppData.checkins = JSON.parse(savedCheckins);
+    
+    const savedOrders = localStorage.getItem('userOrders');
+    if (savedOrders) {
+        const orders = JSON.parse(savedOrders);
+        AppData.orders = {
+            pending: orders.filter(o => o.status === 'pending'),
+            paid: orders.filter(o => o.status === 'paid'),
+            pickup: orders.filter(o => o.status === 'pickup'),
+            completed: orders.filter(o => o.status === 'completed')
+        };
+    }
+    
+    const savedGroups = localStorage.getItem('userGroups');
+    if (savedGroups) AppData.groups = JSON.parse(savedGroups);
+    
+    const savedActivities = localStorage.getItem('userActivities');
+    if (savedActivities) AppData.activities = JSON.parse(savedActivities);
+    
+    const savedFavorites = localStorage.getItem('userFavorites');
+    if (savedFavorites) AppData.favorites = JSON.parse(savedFavorites);
+}
+
+// ---------- 3. 保存数据 ----------
+function saveAllData() {
+    localStorage.setItem('userPoints', AppData.user.points);
+    localStorage.setItem('userOrders', JSON.stringify([...AppData.orders.pending, ...AppData.orders.paid, ...AppData.orders.pickup, ...AppData.orders.completed]));
+    localStorage.setItem('userGroups', JSON.stringify(AppData.groups));
+    localStorage.setItem('userActivities', JSON.stringify(AppData.activities));
+    localStorage.setItem('userFavorites', JSON.stringify(AppData.favorites));
+}
+
+// ---------- 4. 添加记录 ----------
+function addOrder(order) { AppData.orders.pending.unshift(order); saveAllData(); updatePersonalCenter(); showToast('订单已创建'); }
+function addGroupRecord(group) { AppData.groups.unshift(group); saveAllData(); updatePersonalCenter(); showToast(`已加入拼团：${group.name}`); }
+function addActivityRecord(activity) { AppData.activities.unshift(activity); saveAllData(); updatePersonalCenter(); showToast(`报名成功：${activity.name}`); }
+
+// ---------- 5. 更新个人中心显示 ----------
+function updatePersonalCenter() {
+    const orderCountSpan = document.getElementById('orderCount');
+    if (orderCountSpan) {
+        const totalOrders = AppData.orders.pending.length + AppData.orders.paid.length + AppData.orders.pickup.length + AppData.orders.completed.length;
+        orderCountSpan.innerText = totalOrders;
+    }
+    const stampCount = AppData.checkins.filter(s => s && s.checked).length;
+    const stampSpan = document.getElementById('stampCountProfile');
+    if (stampSpan) stampSpan.innerText = stampCount;
+    const pointsSpan = document.getElementById('pointsCount');
+    if (pointsSpan) pointsSpan.innerText = AppData.user.points;
+    const couponSpan = document.getElementById('couponCount');
+    if (couponSpan) couponSpan.innerText = AppData.user.coupons.length;
+}
+
+// ---------- 6. 全局函数（供其他页面调用）----------
+window.addOrder = addOrder;
+window.addGroupRecord = addGroupRecord;
+window.addActivityRecord = addActivityRecord;
+window.loadAllData = loadAllData;
+window.updatePersonalCenter = updatePersonalCenter;
+
+// ---------- 7. 个人中心显示函数 ----------
+window.viewOrders = function() {
+    if (!window.isLogin) { showToast('请先登录'); return; }
+    loadAllData();
+    
+    const allOrders = [...AppData.orders.pending, ...AppData.orders.paid, ...AppData.orders.pickup, ...AppData.orders.completed];
+    
+    if (allOrders.length === 0) {
+        showModal('我的订单', '暂无订单\n\n去商城逛逛吧~');
+        return;
+    }
+    
+    let content = '';
+    allOrders.forEach(order => {
+        const itemsText = order.items && order.items.length ? order.items.map(i => `${i.emoji || ''} ${i.name}×${i.quantity}`).join('、') : '';
+        let statusColor = '#FF9800';
+        let statusText = order.statusText;
+        if (order.status === 'completed') statusColor = '#2E7D32';
+        if (order.status === 'paid') statusColor = '#2196F3';
+        if (order.status === 'pickup') statusColor = '#9C27B0';
+        
+        content += `
+            <div style="padding: 12px; border-bottom: 1px solid #eee; margin-bottom: 8px;">
+                <div class="flex-between">
+                    <span style="font-weight: 500;">${order.id}</span>
+                    <span style="color: ${statusColor}; font-size: 12px;">${statusText}</span>
+                </div>
+                <div class="text-small">${itemsText}</div>
+                <div class="text-small">金额：¥${order.total}</div>
+                <div class="text-small">时间：${order.createTime}</div>
+                ${order.status === 'pending' ? `<button class="btn-outline" style="margin-top: 8px; padding: 4px 12px;" onclick="window.payOrder('${order.id}')">立即付款</button>` : ''}
+                ${order.status === 'paid' ? `<div class="text-small" style="margin-top: 8px;">📦 物流单号：SF${Math.floor(1000000000 + Math.random() * 9000000000)}</div>` : ''}
+                ${order.status === 'pickup' ? `<div class="text-small" style="margin-top: 8px;">📍 自提点：偏岩古镇游客中心</div>` : ''}
+            </div>
+        `;
+    });
+    
+    showModal('我的订单', content);
+};
+
+// 按状态查看订单
+window.viewOrdersByStatus = function(status) {
+    if (!window.isLogin) { showToast('请先登录'); return; }
+    loadAllData();
+    
+    let statusText = '';
+    let targetOrders = [];
+    
+    switch(status) {
+        case 'pending':
+            statusText = '待付款';
+            targetOrders = AppData.orders.pending;
+            break;
+        case 'paid':
+            statusText = '待收货';
+            targetOrders = AppData.orders.paid;
+            break;
+        case 'pickup':
+            statusText = '待自提';
+            targetOrders = AppData.orders.pickup;
+            break;
+        case 'completed':
+            statusText = '已完成';
+            targetOrders = AppData.orders.completed;
+            break;
+        default:
+            statusText = '全部订单';
+            targetOrders = [...AppData.orders.pending, ...AppData.orders.paid, ...AppData.orders.pickup, ...AppData.orders.completed];
+    }
+    
+    if (targetOrders.length === 0) {
+        showModal(statusText, `暂无${statusText === '全部订单' ? '' : statusText}订单\n\n去商城逛逛吧~`);
+        return;
+    }
+    
+    let content = '';
+    targetOrders.forEach(order => {
+        const itemsText = order.items && order.items.length ? order.items.map(i => `${i.emoji || ''} ${i.name}×${i.quantity}`).join('、') : '';
+        content += `
+            <div style="padding: 12px; border-bottom: 1px solid #eee; margin-bottom: 8px;">
+                <div class="flex-between">
+                    <span style="font-weight: 500;">${order.id}</span>
+                    <span style="color: ${order.status === 'completed' ? '#2E7D32' : '#FF9800'}">${order.statusText}</span>
+                </div>
+                <div class="text-small">${itemsText}</div>
+                <div class="text-small">金额：¥${order.total}</div>
+                <div class="text-small">时间：${order.createTime}</div>
+                ${order.status === 'pending' ? `<button class="btn-outline" style="margin-top: 8px; padding: 4px 12px;" onclick="window.payOrder('${order.id}')">立即付款</button>` : ''}
+            </div>
+        `;
+    });
+    
+    showModal(statusText, content);
+};
+
+// 付款功能
+window.payOrder = function(orderId) {
+    const order = [...AppData.orders.pending].find(o => o.id === orderId);
+    if (!order) return;
+    
+    simulatePayment(order.total, () => {
+        AppData.orders.pending = AppData.orders.pending.filter(o => o.id !== orderId);
+        const updatedOrder = { ...order, status: 'paid', statusText: '待收货' };
+        AppData.orders.paid.unshift(updatedOrder);
+        saveAllData();
+        updatePersonalCenter();
+        showToast('支付成功！商品正在准备中');
+        window.viewOrders();
+    });
+};
+
+// 取消订单功能
+window.cancelOrder = function(orderId) {
+    showModal('取消订单', '确定要取消该订单吗？', () => {
+        AppData.orders.pending = AppData.orders.pending.filter(o => o.id !== orderId);
+        AppData.orders.paid = AppData.orders.paid.filter(o => o.id !== orderId);
+        AppData.orders.pickup = AppData.orders.pickup.filter(o => o.id !== orderId);
+        AppData.orders.completed = AppData.orders.completed.filter(o => o.id !== orderId);
+        saveAllData();
+        updatePersonalCenter();
+        showToast('订单已取消');
+        window.viewOrders();
+    }, true);
+};
+
+window.viewMyGroups = function() {
+    if (!window.isLogin) { showToast('请先登录'); return; }
+    loadAllData();
+    if (AppData.groups.length === 0) { showModal('我的拼团', '暂无拼团记录\n\n去游玩页参加拼团吧~'); return; }
+    let content = '';
+    AppData.groups.forEach(g => { content += `<div style="padding: 12px; border-bottom: 1px solid #eee;"><strong>${g.name}</strong><div class="text-small">时间：${g.date}</div><div class="text-small">状态：${g.status}</div><div class="text-small">参团时间：${g.joinTime}</div></div>`; });
+    showModal('我的拼团', content);
+};
+
+window.viewMyActivities = function() {
+    if (!window.isLogin) { showToast('请先登录'); return; }
+    loadAllData();
+    if (AppData.activities.length === 0) { showModal('报名活动', '暂无报名记录\n\n去游玩页看看热门活动吧~'); return; }
+    let content = '';
+    AppData.activities.forEach(a => { content += `<div style="padding: 12px; border-bottom: 1px solid #eee;"><strong>${a.name}</strong><div class="text-small">时间：${a.date}</div><div class="text-small">核销码：${a.verifyCode}</div><div class="text-small">报名时间：${a.joinTime}</div></div>`; });
+    showModal('报名活动', content);
+};
+
+window.viewCheckinHistory = function() {
+    const savedSpots = localStorage.getItem('checkinSpots');
+    if (!savedSpots) { showToast('暂无打卡记录'); return; }
+    const spots = JSON.parse(savedSpots);
+    const checked = spots.filter(s => s.checked);
+    if (checked.length === 0) { showToast('暂无打卡记录'); return; }
+    let content = '📅 打卡记录：\n\n';
+    checked.forEach(s => content += `✅ ${s.name}\n`);
+    showModal('打卡记录', content);
+};
+
+window.viewFavorites = function() { showModal('我的收藏', '暂无收藏商品\n\n去商城逛逛吧~'); };
+window.viewAddress = function() { showModal('收货地址', '暂无收货地址'); };
+window.contactService = function() { showModal('联系客服', '客服电话：400-888-6666'); };
+window.inviteFriend = function() { showModal('邀请好友', '邀请好友赚积分！'); };
+
+// ---------- 8. 重写拼团和报名函数，添加数据同步 ----------
+if (typeof window.groupList !== 'undefined') {
+    window.joinGroup = function(id) {
+        const item = window.groupList.find(g => g.id === id);
+        if (!item) return;
+        showModal('填写参团信息', `【${item.name}】\n时间：${item.date} ${item.time}\n价格：¥${item.price}`, () => {
+            window.addGroupRecord({ id: Date.now(), name: item.name, date: item.date, price: item.price, status: '已成团', joinTime: new Date().toLocaleString() });
+            showToast(`参团成功！`);
+        }, true);
+    };
+}
+
+if (typeof window.activityList !== 'undefined') {
+    window.joinActivity = function(id) {
+        const item = window.activityList.find(a => a.id === id);
+        if (!item) return;
+        showModal('确认报名', `【${item.name}】\n价格：¥${item.price}`, () => {
+            window.addActivityRecord({ id: Date.now(), name: item.name, date: item.date || '待定', price: item.price, status: '已报名', joinTime: new Date().toLocaleString(), verifyCode: Math.floor(100000 + Math.random() * 900000) });
+            showToast(`报名成功！`);
+        }, true);
+    };
+}
+
+// ---------- 9. 修改购物车结算函数 ----------
+if (typeof window.originalViewCart === 'undefined') {
+    window.originalViewCart = window.viewCart;
+    window.viewCart = function() {
+        if (typeof cart === 'undefined' || cart.length === 0) {
+            showModal('购物车', '🛒 购物车空空如也\n\n快去逛逛吧~');
+            return;
+        }
+        
+        let total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        let discount = 0;
+        if (total >= 268) discount = 45;
+        else if (total >= 168) discount = 25;
+        else if (total >= 88) discount = 10;
+        const finalTotal = total - discount;
+        
+        showModal('确认下单', `商品总价：¥${total}\n满减优惠：-¥${discount}\n实付金额：¥${finalTotal}\n\n确认下单吗？`, () => {
+            simulatePayment(finalTotal, () => {
+                const newOrder = {
+                    id: 'DD' + Date.now().toString().slice(-8),
+                    items: [...cart],
+                    total: finalTotal,
+                    status: 'pending',
+                    statusText: '待付款',
+                    createTime: new Date().toLocaleString()
+                };
+                window.addOrder(newOrder);
+                cart = [];
+                if (typeof saveCart === 'function') saveCart();
+                showToast('下单成功！请在「我的订单」中查看');
+            });
+        }, true);
+    };
+}
+
+// ---------- 10. 确保第3段的数据是全局的 ----------
+// 如果 groupList 和 activityList 存在但不是全局的，这里做兼容
+if (typeof groupList !== 'undefined' && !window.groupList) window.groupList = groupList;
+if (typeof activityList !== 'undefined' && !window.activityList) window.activityList = activityList;
+
+// ---------- 11. 初始化 ----------
+function initDataSync() {
+    loadAllData();
+    updatePersonalCenter();
+    const originalSwitchTab = window.switchTab;
+    if (originalSwitchTab) {
+        window.switchTab = function(pageName) {
+            originalSwitchTab(pageName);
+            if (pageName === 'profile') { loadAllData(); updatePersonalCenter(); }
+        };
+    }
+}
+
+initDataSync();
+</script>
+
+
+
+</body>
+</html>
